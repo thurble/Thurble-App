@@ -1,0 +1,16 @@
+name: thurble
+options: { deploymentTarget: { iOS: "15.0" } }
+settings: { SWIFT_VERSION: "5.0", GENERATE_INFOPLIST_FILE: YES }
+targets:
+  thurble:
+    type: application
+    platform: iOS
+    sources: [Sources]
+    settings:
+      PRODUCT_BUNDLE_IDENTIFIER: com.devnsepele.thurble
+      ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+      INFOPLIST_KEY_UILaunchScreen_Generation: YES
+      TARGETED_DEVICE_FAMILY: "1,2"
+schemes:
+  thurble:
+    build: { targets: { thurble: all } }
