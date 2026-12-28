@@ -72,6 +72,8 @@ class EditorViewModel @Inject constructor(
     val project: StateFlow<ThurbleProject> = _project.asStateFlow()
     private val _loaded = MutableStateFlow(false)
     val loaded: StateFlow<Boolean> = _loaded.asStateFlow()
+    private val _loadFailed = MutableStateFlow(false)
+    val loadFailed: StateFlow<Boolean> = _loadFailed.asStateFlow()
     private val _selectedId = MutableStateFlow<String?>(null)
     val selectedId: StateFlow<String?> = _selectedId.asStateFlow()
     private val _playhead = MutableStateFlow(0L)
@@ -108,7 +110,8 @@ class EditorViewModel @Inject constructor(
                 _project.value = p
                 _loaded.value = true
             } else {
-                _message.value = "Proyek tidak ditemukan"
+                _loadFailed.value = true
+                _message.value = "Proyek tidak ditemukan. Kembali ke beranda dan coba buat proyek lagi."
             }
             while (isActive) {
                 delay(AUTOSAVE_MS)
