@@ -4,6 +4,8 @@ import android.content.Context
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.intPreferencesKey
+import androidx.datastore.preferences.core.booleanPreferencesKey
+import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import com.thurble.editor.domain.ExportCodec
@@ -27,6 +29,21 @@ class SettingsStore @Inject constructor(@ApplicationContext private val context:
     private val kFps = intPreferencesKey("export_fps")
     private val kBitrate = intPreferencesKey("export_bitrate")
     private val kCodec = stringPreferencesKey("export_codec")
+    private val kWelcomeComplete = booleanPreferencesKey("welcome_complete")
+    private val kProfilePhoto = stringPreferencesKey("profile_photo_uri")
+    private val kExperience = intPreferencesKey("profile_experience")
+
+    val welcomeComplete: Flow<Boolean> = context.settingsDataStore.data.map { it[kWelcomeComplete] ?: false }
+    val profilePhotoUri: Flow<String?> = context.settingsDataStore.data.map { it[kProfilePhoto] }
+    val experience: Flow<Int> = context.settingsDataStore.data.map { it[kExperience] ?: 0 }
+
+    suspend fun completeWelcome() { context.settingsDataStore.edit { it[kWelcomeComplete] = true } }
+    suspend fun setProfilePhotoUri(uri: String?) {
+        context.settingsDataStore.edit { prefs -> if (uri == null) prefs.remove(kProfilePhoto) else prefs[kProfilePhoto] = uri }
+    }
+    suspend fun addEditExperience(points: Int = 5) {
+        context.settingsDataStore.edit { prefs -> prefs[kExperience] = (prefs[kExperience] ?: 0) + points.coerceAtLeast(0) }
+    }
     private val kFormat = stringPreferencesKey("export_format")
 
     val sortOrder: Flow<SortOrder> = context.settingsDataStore.data.map { p: Preferences ->
