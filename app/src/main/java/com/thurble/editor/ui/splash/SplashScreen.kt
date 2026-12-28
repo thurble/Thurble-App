@@ -112,8 +112,9 @@ fun SplashScreen(
     val ctx = LocalContext.current
     var showTutorial by remember { mutableStateOf(false) }
     var autoRouted by remember { mutableStateOf(false) }
+    var userActionStarted by remember { mutableStateOf(false) }
     LaunchedEffect(welcomeComplete) {
-        if (welcomeComplete && !autoRouted) {
+        if (welcomeComplete && !autoRouted && !userActionStarted) {
             autoRouted = true
             onOpenHome()
         }
@@ -152,7 +153,7 @@ fun SplashScreen(
                 verticalArrangement = Arrangement.spacedBy(12.dp),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                MintButton("Mulai Buat Proyek", onClick = { vm.createProject(onOpenEditor) }, modifier = Modifier.fillMaxWidth())
+                MintButton("Mulai Buat Proyek", onClick = { userActionStarted = true; vm.createProject(onOpenEditor) }, modifier = Modifier.fillMaxWidth())
                 GlassButton("Tutorial & Komunitas", onClick = { showTutorial = true }, modifier = Modifier.fillMaxWidth())
                 Row(
                     Modifier.clickableNoIndication { picker.launch(arrayOf("*/*")) }.padding(vertical = 6.dp),
@@ -168,7 +169,7 @@ fun SplashScreen(
                     fontSize = 14.sp,
                     fontWeight = FontWeight.SemiBold,
                     textAlign = TextAlign.Center,
-                    modifier = Modifier.clickableNoIndication(onClick = { vm.completeWelcome(onOpenHome) }).padding(vertical = 4.dp)
+                    modifier = Modifier.clickableNoIndication(onClick = { userActionStarted = true; vm.completeWelcome(onOpenHome) }).padding(vertical = 4.dp)
                 )
             }
             Spacer(Modifier.height(24.dp))
