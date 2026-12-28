@@ -229,7 +229,7 @@ fun HomeScreen(onOpenEditor: (String) -> Unit, vm: HomeViewModel = hiltViewModel
         AlertDialog(
             onDismissRequest = { showAbout = false },
             title = { Text("thurble", fontWeight = FontWeight.Bold) },
-            text = { Text("Video & Motion Editor\nVersi 1.0.0\n\nTimeline multi-layer, keyframe dengan kurva easing, efek GLSL, dan ekspor FFmpeg.") },
+            text = { Text("Video & Motion Editor\nVersi 1.1.0\n\nTimeline multi-layer, keyframe dengan kurva easing, efek GLSL, dan ekspor FFmpeg.") },
             confirmButton = { TextButton(onClick = { showAbout = false }) { Text("Tutup", color = Thurble.MintDeep) } },
             containerColor = Color.White.copy(alpha = 0.96f),
             shape = RoundedCornerShape(24.dp)
