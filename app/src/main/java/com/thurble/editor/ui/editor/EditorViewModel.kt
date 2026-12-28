@@ -157,6 +157,7 @@ class EditorViewModel @Inject constructor(
         pushUndo()
         _project.value = f(_project.value)
         dirty = true
+        viewModelScope.launch { settings.addEditExperience(5) }
     }
 
     private fun live(f: (ThurbleProject) -> ThurbleProject) {
