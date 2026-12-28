@@ -43,6 +43,7 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.thurble.editor.data.ProjectRepository
+import com.thurble.editor.data.SettingsStore
 import com.thurble.editor.ui.components.GlassButton
 import com.thurble.editor.ui.components.MintBackground
 import com.thurble.editor.ui.components.MintButton
@@ -54,13 +55,16 @@ import com.thurble.editor.ui.theme.Thurble
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 @HiltViewModel
-class SplashViewModel @Inject constructor(private val repo: ProjectRepository) : ViewModel() {
+class SplashViewModel @Inject constructor(private val repo: ProjectRepository, private val settings: SettingsStore) : ViewModel() {
     private val _hasProjects = MutableStateFlow(false)
     val hasProjects: StateFlow<Boolean> = _hasProjects
+    val welcomeComplete: StateFlow<Boolean> = settings.welcomeComplete.stateIn(viewModelScope, SharingStarted.Eagerly, false)
 
     init {
         viewModelScope.launch { _hasProjects.value = repo.projectCount() > 0 }
@@ -68,8 +72,18 @@ class SplashViewModel @Inject constructor(private val repo: ProjectRepository) :
 
     fun createProject(onCreated: (String) -> Unit) {
         viewModelScope.launch {
-            val p = repo.createBlank("Proyek Baru ${repo.projectCount() + 1}")
-            onCreated(p.id)
+            runCatching { repo.createBlank("Proyek Baru ${repo.projectCount() + 1}") }
+                .onSuccess { p ->
+                    settings.completeWelcome()
+                    onCreated(p.id)
+                }
+        }
+    }
+
+    fun completeWelcome(onDone: () -> Unit) {
+        viewModelScope.launch {
+            settings.completeWelcome()
+            onDone()
         }
     }
 
@@ -79,6 +93,7 @@ class SplashViewModel @Inject constructor(private val repo: ProjectRepository) :
             if (r == null) {
                 onDone(null, "Berkas proyek tidak dapat dibaca")
             } else {
+                settings.completeWelcome()
                 val msg = if (r.skippedLayers > 0) "Diimpor; ${r.skippedLayers} layer media dilewati karena berkasnya tidak ada" else "Proyek diimpor"
                 onDone(r.project.id, msg)
             }
@@ -93,9 +108,16 @@ fun SplashScreen(
     vm: SplashViewModel = hiltViewModel()
 ) {
     SystemBarIcons(darkIcons = true)
-    val hasProjects by vm.hasProjects.collectAsState()
+    val welcomeComplete by vm.welcomeComplete.collectAsState()
     val ctx = LocalContext.current
     var showTutorial by remember { mutableStateOf(false) }
+    var autoRouted by remember { mutableStateOf(false) }
+    LaunchedEffect(welcomeComplete) {
+        if (welcomeComplete && !autoRouted) {
+            autoRouted = true
+            onOpenHome()
+        }
+    }
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri != null) {
             vm.importFile(uri) { id, msg ->
@@ -140,16 +162,14 @@ fun SplashScreen(
                     Icon(Icons.Rounded.FileDownload, null, tint = Thurble.Navy, modifier = Modifier.size(20.dp))
                     Text("Import Proyek XML", color = Thurble.Navy, fontSize = 14.sp, fontWeight = FontWeight.Medium)
                 }
-                if (hasProjects) {
-                    Text(
-                        "Buka Beranda",
-                        color = Thurble.MintDeep,
-                        fontSize = 14.sp,
-                        fontWeight = FontWeight.SemiBold,
-                        textAlign = TextAlign.Center,
-                        modifier = Modifier.clickableNoIndication(onClick = onOpenHome).padding(vertical = 4.dp)
-                    )
-                }
+                Text(
+                    "Masuk Beranda",
+                    color = Thurble.MintDeep,
+                    fontSize = 14.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.clickableNoIndication(onClick = { vm.completeWelcome(onOpenHome) }).padding(vertical = 4.dp)
+                )
             }
             Spacer(Modifier.height(24.dp))
         }
