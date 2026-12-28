@@ -38,6 +38,12 @@ class HomeViewModel @Inject constructor(
 ) : ViewModel() {
 
     val sortOrder: StateFlow<SortOrder> = settings.sortOrder.stateIn(viewModelScope, SharingStarted.Eagerly, SortOrder.DATE)
+    val profilePhotoUri: StateFlow<String?> = settings.profilePhotoUri.stateIn(viewModelScope, SharingStarted.Eagerly, null)
+    val experience: StateFlow<Int> = settings.experience.stateIn(viewModelScope, SharingStarted.Eagerly, 0)
+
+    fun setProfilePhoto(uri: String?) {
+        viewModelScope.launch { settings.setProfilePhotoUri(uri) }
+    }
 
     val projects: StateFlow<List<ProjectEntity>> = combine(repo.observeProjects(), sortOrder) { list, sort ->
         when (sort) {
@@ -71,15 +77,17 @@ class HomeViewModel @Inject constructor(
 
     fun createBlank(onCreated: (String) -> Unit) {
         viewModelScope.launch {
-            val p = repo.createBlank("Proyek Baru ${repo.projectCount() + 1}", CanvasPreset.PORTRAIT)
-            onCreated(p.id)
+            runCatching { repo.createBlank("Proyek Baru ${repo.projectCount() + 1}", CanvasPreset.PORTRAIT) }
+                .onSuccess { onCreated(it.id) }
+                .onFailure { _message.value = "Proyek gagal dibuat: ${it.localizedMessage ?: "coba lagi"}" }
         }
     }
 
     fun createFromPreset(def: TemplateDef, onCreated: (String) -> Unit) {
         viewModelScope.launch {
-            val p = repo.createFromTemplate(def, "Proyek Baru ${repo.projectCount() + 1}")
-            onCreated(p.id)
+            runCatching { repo.createFromTemplate(def, "Proyek Baru ${repo.projectCount() + 1}") }
+                .onSuccess { onCreated(it.id) }
+                .onFailure { _message.value = "Template gagal dibuat: ${it.localizedMessage ?: "coba lagi"}" }
         }
     }
 
