@@ -100,6 +100,7 @@ class EditorViewModel @Inject constructor(
     private val undoStack = ArrayDeque<ThurbleProject>()
     private val redoStack = ArrayDeque<ThurbleProject>()
     private var dirty = false
+    private var lastLiveExperienceAt = 0L
     private var playJob: Job? = null
     private val saveScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
@@ -166,6 +167,12 @@ class EditorViewModel @Inject constructor(
     private fun live(f: (ThurbleProject) -> ThurbleProject) {
         _project.value = f(_project.value)
         dirty = true
+        // Continuous slider/gesture changes earn XP without counting every frame.
+        val now = SystemClock.elapsedRealtime()
+        if (now - lastLiveExperienceAt >= 1_500L) {
+            lastLiveExperienceAt = now
+            viewModelScope.launch { settings.addEditExperience(5) }
+        }
     }
 
     private fun fixSelection() {
