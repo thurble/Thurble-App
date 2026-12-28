@@ -67,7 +67,6 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import coil.compose.AsyncImage
 import com.thurble.editor.data.ProjectEntity
 import com.thurble.editor.data.SortOrder
-import com.thurble.editor.domain.TemplateDef
 import com.thurble.editor.domain.Timecode
 import com.thurble.editor.domain.aspectLabelOf
 import com.thurble.editor.ui.components.GlassBottomNav
@@ -229,7 +228,7 @@ fun HomeScreen(onOpenEditor: (String) -> Unit, vm: HomeViewModel = hiltViewModel
         AlertDialog(
             onDismissRequest = { showAbout = false },
             title = { Text("thurble", fontWeight = FontWeight.Bold) },
-            text = { Text("Video & Motion Editor\nVersi 1.1.0\n\nTimeline multi-layer, keyframe dengan kurva easing, efek GLSL, dan ekspor FFmpeg.") },
+            text = { Text("Video & Motion Editor\nVersi 1.2.0\n\nTimeline multi-layer, keyframe dengan kurva easing, efek GLSL, dan ekspor FFmpeg.") },
             confirmButton = { TextButton(onClick = { showAbout = false }) { Text("Tutup", color = Thurble.MintDeep) } },
             containerColor = Color.White.copy(alpha = 0.96f),
             shape = RoundedCornerShape(24.dp)
@@ -412,7 +411,7 @@ private fun androidx.compose.foundation.lazy.LazyListScope.templateItems(
             ) {
                 Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Icon(Icons.Rounded.GridView, null, tint = Thurble.Muted, modifier = Modifier.size(34.dp))
-                    Text("Belum ada template", fontSize = 15.sp, fontWeight = FontWeight.SemiBold, color = Thurble.Navy)
+                    Text("Belum ada template", fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = Thurble.Navy)
                     Text("Template bawaan telah dihapus. Simpan proyek sendiri sebagai template untuk melihatnya di sini.", fontSize = 12.sp, color = Thurble.Muted)
                 }
             }
@@ -439,27 +438,6 @@ private fun TemplateRow(title: String, subtitle: String, onClick: () -> Unit) {
             Text(subtitle, fontSize = 12.sp, color = Thurble.Muted)
         }
         PillButton("Pakai", onClick = onClick)
-    }
-}
-
-@Composable
-private fun PresetCard(def: TemplateDef, modifier: Modifier, onClick: () -> Unit) {
-    Column(
-        modifier.glass(RoundedCornerShape(20.dp), alpha = 0.72f).clickable(onClick = onClick).padding(12.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp)
-    ) {
-        val aspect = def.preset.width.toFloat() / def.preset.height
-        Box(Modifier.fillMaxWidth().height(86.dp), contentAlignment = Alignment.Center) {
-            val landscapeHeight = (86f / aspect * 0.9f).coerceAtLeast(30f)
-            val boxModifier = if (aspect >= 1f) Modifier.fillMaxWidth(0.9f).height(landscapeHeight.dp)
-            else Modifier.height(86.dp).width((86f * aspect).dp)
-            Box(
-                boxModifier.clip(RoundedCornerShape(10.dp)).background(Brush.linearGradient(listOf(Thurble.MintLight, Thurble.MintDeep))),
-                contentAlignment = Alignment.Center
-            ) { Text(def.style.label, color = Color.White, fontSize = 10.sp, fontWeight = FontWeight.SemiBold) }
-        }
-        Text(def.preset.label, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = Thurble.Navy, maxLines = 1)
-        Text(def.style.label, fontSize = 11.sp, color = Thurble.Muted, maxLines = 1)
     }
 }
 
