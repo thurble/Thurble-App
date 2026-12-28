@@ -121,6 +121,7 @@ fun SplashScreen(
     }
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri != null) {
+            userActionStarted = true
             vm.importFile(uri) { id, msg ->
                 Toast.makeText(ctx, msg, Toast.LENGTH_LONG).show()
                 if (id != null) onOpenEditor(id)
