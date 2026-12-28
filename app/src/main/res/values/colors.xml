@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="thurble_mint">#FF34D1B3</color>
+    <color name="thurble_mint_light">#FF7DF9D4</color>
+    <color name="thurble_mint_deep">#FF2BB89B</color>
+    <color name="thurble_navy">#FF1E1E2E</color>
+    <color name="thurble_bg">#FFEAF7F4</color>
+    <color name="thurble_white">#FFFFFFFF</color>
+</resources>

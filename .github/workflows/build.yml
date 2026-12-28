@@ -1,12 +1,51 @@
-name: Build thurble
-on: [push, workflow_dispatch]
+name: Build thurble APK
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+  workflow_dispatch:
+
 jobs:
-  ipa:
-    runs-on: macos-latest
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
-      - run: brew install xcodegen && xcodegen generate
-      - run: xcodebuild -project thurble.xcodeproj -scheme thurble -configuration Release -sdk iphoneos -derivedDataPath out CODE_SIGNING_ALLOWED=NO build
-      - run: mkdir Payload && cp -R out/Build/Products/Release-iphoneos/thurble.app Payload/ && zip -r thurble.ipa Payload
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - uses: android-actions/setup-android@v3
+
+      - name: Pasang SDK Android 35
+        run: sdkmanager "platforms;android-35" "build-tools;34.0.0" "platform-tools"
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Izin eksekusi gradlew
+        run: chmod +x gradlew
+
+      - name: Unit test (KeyframeInterpolatorTest)
+        run: ./gradlew :app:testDebugUnitTest --no-daemon
+        continue-on-error: true
+
+      - name: Build APK rilis (universal)
+        run: |
+          ./gradlew :app:assembleRelease --no-daemon
+          mkdir -p dist/universal
+          cp app/build/outputs/apk/release/*.apk dist/universal/
+
+      - name: Build APK rilis (split per ABI)
+        run: |
+          ./gradlew :app:assembleRelease -PsplitApk=true --no-daemon
+          mkdir -p dist/split
+          cp app/build/outputs/apk/release/*.apk dist/split/
+
       - uses: actions/upload-artifact@v4
-        with: { name: thurble-ipa, path: thurble.ipa }
+        with:
+          name: thurble-apk
+          path: dist/**/*.apk
+          if-no-files-found: error

@@ -1,0 +1,9 @@
+<application
+    android:icon="@mipmap/ic_launcher"
+    android:roundIcon="@mipmap/ic_launcher_round"
+    android:label="thurble"
+    ... />
+
+<!-- notifikasi foreground service export -->
+<!-- .setSmallIcon(R.drawable.ic_stat_thurble) -->
+<!-- splash: Image(painterResource(R.drawable.thurble_logo)) -->

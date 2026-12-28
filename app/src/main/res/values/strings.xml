@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">thurble</string>
+    <string name="app_subtitle">Video &amp; Motion Editor</string>
+    <string name="export_channel_name">Ekspor video</string>
+    <string name="export_channel_desc">Progres ekspor video thurble</string>
+</resources>

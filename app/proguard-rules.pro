@@ -1,0 +1,4 @@
+-keep class com.arthenica.ffmpegkit.** { *; }
+-keep class com.arthenica.smartexception.** { *; }
+-keep class com.thurble.editor.domain.** { *; }
+-dontwarn com.arthenica.**
