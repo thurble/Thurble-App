@@ -8,7 +8,7 @@ plugins {
     alias(libs.plugins.hilt)
 }
 
-val appVersionName = "1.0.0"
+val appVersionName = "1.1.0"
 val splitApk = providers.gradleProperty("splitApk").map { it.toBoolean() }.getOrElse(false)
 
 extensions.configure<BasePluginExtension> {
@@ -23,7 +23,7 @@ android {
         applicationId = "com.thurble.editor"
         minSdk = 26
         targetSdk = 35
-        versionCode = 1
+        versionCode = 2
         versionName = appVersionName
     }
 
