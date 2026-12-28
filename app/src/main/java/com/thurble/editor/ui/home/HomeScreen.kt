@@ -399,11 +399,22 @@ private fun androidx.compose.foundation.lazy.LazyListScope.templateItems(
     userTemplates: List<ProjectEntity>,
     onOpen: (String) -> Unit
 ) {
-    item { Text("Template Anda", fontSize = 18.sp, fontWeight = FontWeight.Bold, color = Thurble.Navy) }
+    item {
+        Text("Template", fontSize = 18.sp, fontWeight = FontWeight.Bold, color = Thurble.Navy)
+    }
     if (userTemplates.isEmpty()) {
         item {
-            Box(Modifier.fillMaxWidth().glass(RoundedCornerShape(22.dp), alpha = 0.6f).padding(20.dp)) {
-                Text("Simpan proyek sebagai template dari menu ... pada kartu proyek.", color = Thurble.Muted, fontSize = 13.sp)
+            Box(
+                Modifier.fillMaxWidth()
+                    .glass(RoundedCornerShape(22.dp), alpha = 0.6f)
+                    .padding(horizontal = 20.dp, vertical = 28.dp),
+                contentAlignment = Alignment.Center
+            ) {
+                Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Icon(Icons.Rounded.GridView, null, tint = Thurble.Muted, modifier = Modifier.size(34.dp))
+                    Text("Belum ada template", fontSize = 15.sp, fontWeight = FontWeight.SemiBold, color = Thurble.Navy)
+                    Text("Template bawaan telah dihapus. Simpan proyek sendiri sebagai template untuk melihatnya di sini.", fontSize = 12.sp, color = Thurble.Muted)
+                }
             }
         }
     } else {
@@ -412,15 +423,6 @@ private fun androidx.compose.foundation.lazy.LazyListScope.templateItems(
                 TemplateRow(title = t.name, subtitle = "${aspectLabelOf(t.width, t.height)} | ${t.fps}fps") {
                     vm.createFromUserTemplate(t, onOpen)
                 }
-            }
-        }
-    }
-    item { Text("Preset bawaan (${vm.presets.size})", fontSize = 16.sp, fontWeight = FontWeight.SemiBold, color = Thurble.Navy) }
-    vm.presets.chunked(2).forEachIndexed { idx, pair ->
-        item(key = "pr_$idx") {
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                pair.forEach { def -> PresetCard(def, Modifier.weight(1f)) { vm.createFromPreset(def, onOpen) } }
-                if (pair.size == 1) Spacer(Modifier.weight(1f))
             }
         }
     }
