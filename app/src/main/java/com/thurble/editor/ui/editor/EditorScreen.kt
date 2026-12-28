@@ -79,6 +79,7 @@ fun EditorScreen(onBack: () -> Unit, vm: EditorViewModel = hiltViewModel()) {
     val ctx = LocalContext.current
     val scope = rememberCoroutineScope()
     val loaded by vm.loaded.collectAsState()
+    val loadFailed by vm.loadFailed.collectAsState()
     val project by vm.project.collectAsState()
     val selectedId by vm.selectedId.collectAsState()
     val message by vm.message.collectAsState()
@@ -111,7 +112,19 @@ fun EditorScreen(onBack: () -> Unit, vm: EditorViewModel = hiltViewModel()) {
     BackHandler(enabled = keyframeOpen) { keyframeOpen = false }
 
     Box(Modifier.fillMaxSize().background(Thurble.EditorBg)) {
-        if (!loaded) {
+        if (loadFailed) {
+            Column(
+                Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().padding(28.dp),
+                verticalArrangement = Arrangement.Center,
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                Text("Proyek tidak bisa dibuka", color = Thurble.EditorText, fontSize = 18.sp, textAlign = TextAlign.Center)
+                Text("Data proyek tidak ditemukan atau gagal dimuat. Kembali ke beranda lalu buat proyek baru.", color = Thurble.EditorMuted, fontSize = 13.sp, textAlign = TextAlign.Center, modifier = Modifier.padding(top = 10.dp))
+                IconButton(onClick = onBack, modifier = Modifier.padding(top = 16.dp)) {
+                    Icon(Icons.Rounded.ArrowBack, "Kembali ke beranda", tint = Thurble.Mint)
+                }
+            }
+        } else if (!loaded) {
             CircularProgressIndicator(Modifier.align(Alignment.Center), color = Thurble.Mint)
         } else {
             Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding()) {
