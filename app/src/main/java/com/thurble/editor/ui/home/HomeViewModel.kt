@@ -13,7 +13,6 @@ import com.thurble.editor.domain.LayerFactory
 import com.thurble.editor.domain.ShapeKind
 import com.thurble.editor.domain.TemplateDef
 import com.thurble.editor.domain.TemplateStyle
-import com.thurble.editor.domain.Templates
 import com.thurble.editor.domain.ThurbleProject
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -56,8 +55,6 @@ class HomeViewModel @Inject constructor(
     val userTemplates: StateFlow<List<ProjectEntity>> =
         repo.observeTemplates().stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
 
-    val presets: List<TemplateDef> = Templates.all
-
     val elements = listOf(
         ElementDef("TITLE_BOUNCE", "Judul Bounce", "Teks memantul saat muncul"),
         ElementDef("TYPEWRITER", "Mesin Ketik", "Teks muncul huruf demi huruf"),
@@ -80,14 +77,6 @@ class HomeViewModel @Inject constructor(
             runCatching { repo.createBlank("Proyek Baru ${repo.projectCount() + 1}", CanvasPreset.PORTRAIT) }
                 .onSuccess { onCreated(it.id) }
                 .onFailure { _message.value = "Proyek gagal dibuat: ${it.localizedMessage ?: "coba lagi"}" }
-        }
-    }
-
-    fun createFromPreset(def: TemplateDef, onCreated: (String) -> Unit) {
-        viewModelScope.launch {
-            runCatching { repo.createFromTemplate(def, "Proyek Baru ${repo.projectCount() + 1}") }
-                .onSuccess { onCreated(it.id) }
-                .onFailure { _message.value = "Template gagal dibuat: ${it.localizedMessage ?: "coba lagi"}" }
         }
     }
 
