@@ -107,7 +107,7 @@ fun ProfileScreen(
                     Text("${safeExp % 100}/100 XP", fontSize = 11.sp, fontWeight = FontWeight.SemiBold, color = Thurble.MintDeep)
                 }
                 LinearProgressIndicator(
-                    progress = { progress },
+                    progress = progress,
                     modifier = Modifier.fillMaxWidth().height(9.dp).clip(CircleShape),
                     color = Thurble.MintDeep,
                     trackColor = Thurble.MintLight.copy(alpha = 0.45f)
