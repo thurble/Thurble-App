@@ -10,6 +10,9 @@ jobs:
   build:
     runs-on: ubuntu-latest
     timeout-minutes: 60
+    env:
+      ANDROID_HOME: /usr/local/lib/android/sdk
+      ANDROID_SDK_ROOT: /usr/local/lib/android/sdk
     steps:
       - uses: actions/checkout@v4
 
@@ -18,27 +21,30 @@ jobs:
           distribution: temurin
           java-version: "17"
 
-      - uses: android-actions/setup-android@v3
-
-      - name: Pasang SDK Android 35
-        run: sdkmanager "platforms;android-35" "build-tools;34.0.0" "platform-tools"
+      # GitHub-hosted Ubuntu runners already include Android command-line tools.
+      # Do not use android-actions/setup-android here: its legacy "tools" package
+      # is no longer published by Google's SDK repository.
+      - name: Accept Android SDK licenses and install required SDK packages
+        run: |
+          yes | sdkmanager --licenses
+          sdkmanager --install "platforms;android-35" "build-tools;35.0.0" "platform-tools"
 
       - uses: gradle/actions/setup-gradle@v4
 
-      - name: Izin eksekusi gradlew
-        run: chmod +x gradlew
+      - name: Grant Gradle wrapper permission
+        run: chmod +x ./gradlew
 
-      - name: Unit test (KeyframeInterpolatorTest)
+      - name: Run unit tests
         run: ./gradlew :app:testDebugUnitTest --no-daemon
         continue-on-error: true
 
-      - name: Build APK rilis (universal)
+      - name: Build universal release APK
         run: |
           ./gradlew :app:assembleRelease --no-daemon
           mkdir -p dist/universal
           cp app/build/outputs/apk/release/*.apk dist/universal/
 
-      - name: Build APK rilis (split per ABI)
+      - name: Build ABI split release APKs
         run: |
           ./gradlew :app:assembleRelease -PsplitApk=true --no-daemon
           mkdir -p dist/split
