@@ -55,6 +55,7 @@ import com.thurble.editor.ui.theme.Thurble
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
@@ -64,6 +65,9 @@ import javax.inject.Inject
 class SplashViewModel @Inject constructor(private val repo: ProjectRepository, private val settings: SettingsStore) : ViewModel() {
     private val _hasProjects = MutableStateFlow(false)
     val hasProjects: StateFlow<Boolean> = _hasProjects
+    private val _message = MutableStateFlow<String?>(null)
+    val message: StateFlow<String?> = _message.asStateFlow()
+    fun consumeMessage() { _message.value = null }
     val welcomeComplete: StateFlow<Boolean> = settings.welcomeComplete.stateIn(viewModelScope, SharingStarted.Eagerly, false)
 
     init {
@@ -76,6 +80,9 @@ class SplashViewModel @Inject constructor(private val repo: ProjectRepository, p
                 .onSuccess { p ->
                     settings.completeWelcome()
                     onCreated(p.id)
+                }
+                .onFailure { error ->
+                    _message.value = "Gagal membuat proyek: ${error.localizedMessage ?: "coba lagi"}"
                 }
         }
     }
@@ -109,7 +116,14 @@ fun SplashScreen(
 ) {
     SystemBarIcons(darkIcons = true)
     val welcomeComplete by vm.welcomeComplete.collectAsState()
+    val errorMessage by vm.message.collectAsState()
     val ctx = LocalContext.current
+    LaunchedEffect(errorMessage) {
+        errorMessage?.let {
+            Toast.makeText(ctx, it, Toast.LENGTH_LONG).show()
+            vm.consumeMessage()
+        }
+    }
     var showTutorial by remember { mutableStateOf(false) }
     var autoRouted by remember { mutableStateOf(false) }
     var userActionStarted by remember { mutableStateOf(false) }
