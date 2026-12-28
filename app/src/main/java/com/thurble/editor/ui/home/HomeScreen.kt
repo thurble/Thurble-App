@@ -1,6 +1,7 @@
 package com.thurble.editor.ui.home
 
 import android.widget.Toast
+import android.content.Intent
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
@@ -29,6 +30,7 @@ import androidx.compose.material.icons.rounded.GridView
 import androidx.compose.material.icons.rounded.Home
 import androidx.compose.material.icons.rounded.KeyboardArrowDown
 import androidx.compose.material.icons.rounded.Menu
+import androidx.compose.material.icons.rounded.Person
 import androidx.compose.material.icons.rounded.MoreHoriz
 import androidx.compose.material.icons.rounded.School
 import androidx.compose.material.icons.rounded.UploadFile
@@ -75,6 +77,7 @@ import com.thurble.editor.ui.components.PillButton
 import com.thurble.editor.ui.components.SegmentedTabs
 import com.thurble.editor.ui.components.ThurbleLogo
 import com.thurble.editor.ui.modifier.glass
+import com.thurble.editor.ui.profile.ProfileScreen
 import com.thurble.editor.ui.theme.SystemBarIcons
 import com.thurble.editor.ui.theme.Thurble
 import kotlinx.coroutines.launch
@@ -98,6 +101,8 @@ fun HomeScreen(onOpenEditor: (String) -> Unit, vm: HomeViewModel = hiltViewModel
     val userTemplates by vm.userTemplates.collectAsState()
     val sort by vm.sortOrder.collectAsState()
     val message by vm.message.collectAsState()
+    val profilePhotoUri by vm.profilePhotoUri.collectAsState()
+    val experience by vm.experience.collectAsState()
     var tab by rememberSaveable { mutableIntStateOf(0) }
     var renameTarget by remember { mutableStateOf<ProjectEntity?>(null) }
     var deleteTarget by remember { mutableStateOf<ProjectEntity?>(null) }
@@ -123,57 +128,69 @@ fun HomeScreen(onOpenEditor: (String) -> Unit, vm: HomeViewModel = hiltViewModel
         if (uri != null && p != null) vm.export(p.first, uri, p.second)
         pendingExport = null
     }
+    val profilePhotoPicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri != null) {
+            runCatching { ctx.contentResolver.takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION) }
+            vm.setProfilePhoto(uri.toString())
+        }
+    }
 
     MintBackground {
-        LazyColumn(
-            state = listState,
-            modifier = Modifier.fillMaxSize().statusBarsPadding(),
-            contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 8.dp, bottom = 150.dp),
-            verticalArrangement = Arrangement.spacedBy(14.dp)
-        ) {
-            item { HomeHeader(onMenu = { showAbout = true }) }
-            item {
-                Row(
-                    Modifier.fillMaxWidth().glass(RoundedCornerShape(22.dp), alpha = 0.7f).padding(horizontal = 16.dp, vertical = 14.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Icon(Icons.Rounded.UploadFile, null, tint = Thurble.MintDeep, modifier = Modifier.size(28.dp))
-                    Spacer(Modifier.width(12.dp))
-                    Text("Unggah file XML", fontWeight = FontWeight.SemiBold, color = Thurble.Navy, modifier = Modifier.weight(1f))
-                    PillButton("Unggah", onClick = { importLauncher.launch(arrayOf("*/*")) })
+        if (tab == 3) {
+            ProfileScreen(
+                experience = experience,
+                photoUri = profilePhotoUri,
+                onChangePhoto = { profilePhotoPicker.launch(arrayOf("image/*")) },
+                modifier = Modifier.fillMaxSize().statusBarsPadding()
+            )
+        } else {
+            LazyColumn(
+                state = listState,
+                modifier = Modifier.fillMaxSize().statusBarsPadding(),
+                contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 8.dp, bottom = 150.dp),
+                verticalArrangement = Arrangement.spacedBy(14.dp)
+            ) {
+                item { HomeHeader(onMenu = { showAbout = true }) }
+                item {
+                    Row(
+                        Modifier.fillMaxWidth().glass(RoundedCornerShape(22.dp), alpha = 0.7f).padding(horizontal = 16.dp, vertical = 14.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Icon(Icons.Rounded.UploadFile, null, tint = Thurble.MintDeep, modifier = Modifier.size(28.dp))
+                        Spacer(Modifier.width(12.dp))
+                        Text("Unggah file XML", fontWeight = FontWeight.SemiBold, color = Thurble.Navy, modifier = Modifier.weight(1f))
+                        PillButton("Unggah", onClick = { importLauncher.launch(arrayOf("*/*")) })
+                    }
                 }
-            }
-            item {
-                SegmentedTabs(listOf("Proyek", "Template Anda", "Elemen"), tab, { tab = it })
-            }
-            when (tab) {
-                0 -> projectItems(
-                    projects = projects, sort = sort,
-                    onSort = vm::setSort, onOpen = onOpenEditor,
-                    onRename = { renameTarget = it }, onDuplicate = { vm.duplicate(it.id) },
-                    onTemplate = { vm.saveAsTemplate(it.id) },
-                    onExportThurble = { pendingExport = it.id to false; exportLauncher.launch("${safeName(it.name)}.thurble") },
-                    onExportXml = { pendingExport = it.id to true; exportLauncher.launch("${safeName(it.name)}.xml") },
-                    onDelete = { deleteTarget = it }
-                )
-                1 -> templateItems(vm, userTemplates, onOpenEditor)
-                else -> elementItems(vm, onOpenEditor)
+                item { SegmentedTabs(listOf("Proyek", "Template Anda", "Elemen"), tab, { tab = it }) }
+                when (tab) {
+                    0 -> projectItems(
+                        projects = projects, sort = sort,
+                        onSort = vm::setSort, onOpen = onOpenEditor,
+                        onRename = { renameTarget = it }, onDuplicate = { vm.duplicate(it.id) },
+                        onTemplate = { vm.saveAsTemplate(it.id) },
+                        onExportThurble = { pendingExport = it.id to false; exportLauncher.launch("${safeName(it.name)}.thurble") },
+                        onExportXml = { pendingExport = it.id to true; exportLauncher.launch("${safeName(it.name)}.xml") },
+                        onDelete = { deleteTarget = it }
+                    )
+                    1 -> templateItems(vm, userTemplates, onOpenEditor)
+                    else -> elementItems(vm, onOpenEditor)
+                }
             }
         }
         GlassBottomNav(
             items = listOf(
                 NavItem("Beranda", Icons.Rounded.Home),
-                NavItem("Tutorial", Icons.Rounded.School),
                 NavItem("Proyek", Icons.Rounded.Folder),
-                NavItem("Templat", Icons.Rounded.GridView)
+                NavItem("Template", Icons.Rounded.GridView),
+                NavItem("Profil", Icons.Rounded.Person)
             ),
-            selectedIndex = when (tab) { 0 -> 2; 1 -> 3; else -> -1 },
+            selectedIndex = when (tab) { 0 -> 0; 1 -> 2; 3 -> 3; else -> -1 },
             onSelect = { i ->
                 when (i) {
-                    0 -> { tab = 0; scope.launch { listState.animateScrollToItem(0) } }
-                    1 -> showTutorial = true
-                    2 -> tab = 0
-                    else -> tab = 1
+                    0, 1 -> { tab = 0; scope.launch { listState.animateScrollToItem(0) } }
+                    2 -> tab = 1
+                    3 -> tab = 3
                 }
             },
             onFab = { vm.createBlank(onOpenEditor) },
